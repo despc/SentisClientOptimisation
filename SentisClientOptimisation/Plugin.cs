@@ -35,6 +35,7 @@ namespace SentisClientOptimisation
             Patch("GroupPowerOnce", GroupPowerOnce.Patch);
             Patch("LinePowerOnce", LinePowerOnce.Patch);
             Patch("PowerReadOnce", PowerReadOnce.Patch);
+            Patch("HudEnergyGuard", HudEnergyGuard.Patch);
             Patch("OptimisationMenu", OptimisationMenu.Patch);
             Patch("OptimisationRuntime", OptimisationRuntime.Initialize);
 

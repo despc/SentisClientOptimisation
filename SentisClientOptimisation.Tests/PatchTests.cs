@@ -35,6 +35,7 @@ namespace SentisClientOptimisation.Tests
             Try("GroupPowerOnce", GroupPowerOnce.Patch);
             Try("LinePowerOnce", LinePowerOnce.Patch);
             Try("PowerReadOnce", PowerReadOnce.Patch);
+            Try("HudEnergyGuard", HudEnergyGuard.Patch);
         }
     }
 
@@ -63,9 +64,27 @@ namespace SentisClientOptimisation.Tests
         [InlineData("GroupPowerOnce")]
         [InlineData("LinePowerOnce")]
         [InlineData("PowerReadOnce")]
+        [InlineData("HudEnergyGuard")]
         public void Every_fix_fits_the_game_client(string fix)
         {
             Assert.False(_patched.Failed.TryGetValue(fix, out var e), fix + ": " + e);
+        }
+
+        [Fact]
+        public void The_hud_energy_estimate_goes_through_the_guard()
+        {
+            var info = Harmony.GetPatchInfo(AccessTools.Method(typeof(Sandbox.Game.GUI.MyStatControlledEntityEnergyEstimatedTimeRemaining), "Update", Type.EmptyTypes));
+            Assert.Contains(info.Prefixes, p => p.PatchMethod.DeclaringType == typeof(HudEnergyGuard));
+        }
+
+        [Fact]
+        public void A_controlled_grid_without_a_distributor_is_not_read()
+        {
+            // a grid not yet in a logical group: its systems hold no distributor (an uninitialised grid has none at all)
+            var grid = (Sandbox.Game.Entities.MyCubeGrid)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(Sandbox.Game.Entities.MyCubeGrid));
+            Assert.True(HudEnergyGuard.WithoutDistributor(grid));
+            // no controlled grid: the game's own update sets 0
+            Assert.False(HudEnergyGuard.WithoutDistributor(null));
         }
 
         [Fact]
